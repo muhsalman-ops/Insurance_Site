@@ -245,7 +245,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
       </div>
       <div class="actions">
         <button class="btn" type="submit">Request my quotes</button>
-        <small>Sample form. Connect it to your email or quoting software before launch.</small>
+        <small>Set your destination links and form address in the script's CONFIG block before launch.</small>
       </div>
       <div class="result" id="result" hidden></div>
     </form>
@@ -348,6 +348,11 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     { id: "life", tab: "Life", title: "Term life insurance", who: "For people with a financial need that lasts a set number of years.", facts: ["Cover for 10, 20 or 30 years", "Tax-free benefit to your family", "Options by age and smoking status", "Review and renew as life changes"], blurb: "Term cover for a mortgage, income or family needs." },
     { id: "ci", tab: "Critical illness", title: "Critical illness insurance", who: "For people who want a lump sum if they are diagnosed with a covered illness.", facts: ["Lump-sum payment on diagnosis", "Covered conditions listed in the policy", "Use the money any way you need", "Can sit alongside life cover"], blurb: "A lump-sum benefit if you are diagnosed with a covered illness." }
   ];
+  /* CONFIG: fill these in before launch.
+     PLAN_LINKS: where each plan's "Continue" button goes (insurer quote page, your own page, or a booking link). Leave "" if not ready.
+     FORM_ENDPOINT: a form service address (for example from Formspree or Basin) or your own server. Requests are posted to it as JSON. Leave "" if not ready. */
+  var PLAN_LINKS = { super: "", visitor: "", student: "", travel: "", life: "", ci: "" };
+  var FORM_ENDPOINT = "";
   var active = "super";
   var tabs = document.getElementById("tabs");
   var panel = document.getElementById("panel");
@@ -417,11 +422,24 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     if (t.id === "super" && Number(v("coverage")) < 100000) {
       note = "<div class='note'>Super Visa applications ask for at least $100,000 of coverage. Pick $100,000 or more.</div>";
     }
-    result.innerHTML = "<strong>Request summary (sample)</strong><dl>" +
+    var link = PLAN_LINKS[t.id];
+    var cont = link
+      ? "<a class='btn' href='" + encodeURI(link) + "' target='_blank' rel='noopener'>Continue to " + esc(t.tab) + " quotes</a>"
+      : "<span class='ph' style='white-space:normal'>[Destination link for " + esc(t.tab) + " not set yet]</span>";
+    result.innerHTML = "<strong>Your request</strong><dl>" +
       rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") +
-      "</dl>" + note + "<div class='row'><button class='btn ghost' type='button' id='copyBtn'>Copy summary</button></div>" +
-      "<p style='margin-top:.7rem;font-size:.82rem'>Nothing was sent. On your live site this summary would go to your inbox or quoting tool.</p>";
+      "</dl>" + note + "<div class='row'>" + cont + "<button class='btn ghost' type='button' id='copyBtn'>Copy summary</button></div>" +
+      "<p id='sendStatus' style='margin-top:.7rem;font-size:.85rem'>" +
+      (FORM_ENDPOINT ? "Sending your request..." : "Not sent yet: set FORM_ENDPOINT in the script so requests reach your inbox.") + "</p>";
     result.hidden = false;
+    if (FORM_ENDPOINT) {
+      var payload = { type: t.id };
+      rows.forEach(function (r) { payload[r[0]] = r[1]; });
+      var st = document.getElementById("sendStatus");
+      fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (res) { if (!res.ok) throw new Error("bad status"); st.textContent = "Thanks, we received your request and will be in touch."; })
+        .catch(function () { st.textContent = "We could not send your request. Please call or email us instead."; });
+    }
     document.getElementById("copyBtn").addEventListener("click", function () {
       var btn = this;
       var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy summary"; }, 1800); };
