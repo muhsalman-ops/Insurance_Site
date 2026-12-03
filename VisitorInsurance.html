@@ -1,0 +1,445 @@
+<title>Visitor Insurance </title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: a quote-first single page. A plan switcher and request form sit at the top; the trust, process and FAQ sections follow in the order a worried parent or student would ask questions. */
+:root {
+  --bg: #f2f6f8;
+  --surface: #ffffff;
+  --surface-2: #e6eef2;
+  --ink: #0f2a3a;
+  --ink-soft: #4a6372;
+  --line: #cfdce4;
+  --brand: #0d6b73;
+  --brand-ink: #ffffff;
+  --accent: #e39b2d;
+  --warn-bg: #fff3dc;
+  --warn-ink: #6b4300;
+  --ok-bg: #e0f3ea;
+  --ok-ink: #0d5a3a;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1a24; --surface: #11262f; --surface-2: #17313d; --ink: #e8f1f5; --ink-soft: #9db5c2;
+    --line: #25414f; --brand: #3fb6bd; --brand-ink: #06242a; --accent: #f0b04e;
+    --warn-bg: #3a2c10; --warn-ink: #f6d9a0; --ok-bg: #12382a; --ok-ink: #9be0c0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1a24; --surface: #11262f; --surface-2: #17313d; --ink: #e8f1f5; --ink-soft: #9db5c2;
+  --line: #25414f; --brand: #3fb6bd; --brand-ink: #06242a; --accent: #f0b04e;
+  --warn-bg: #3a2c10; --warn-ink: #f6d9a0; --ok-bg: #12382a; --ok-ink: #9be0c0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.ph { background: var(--warn-bg); color: var(--warn-ink); padding: 0 .3em; border-radius: 4px; white-space: nowrap; }
+.eyebrow { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--brand); }
+
+/* top strip + header */
+.strip { background: var(--ink); color: var(--bg); font-size: .85rem; }
+.strip .wrap { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; padding-block: .5rem; }
+header.site { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+.logo { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+.logo i { width: 28px; height: 28px; border-radius: 8px 8px 8px 2px; background: var(--brand); display: inline-block; position: relative; }
+.logo i::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--accent); }
+nav.main { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .92rem; font-weight: 500; }
+nav.main a { text-decoration: none; color: var(--ink-soft); padding: .25rem 0; }
+nav.main a:hover { color: var(--brand); }
+.theme-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: .35rem .8rem; font: inherit; font-size: .82rem; cursor: pointer; }
+
+/* hero */
+.hero { padding-block: 3rem 3.5rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.5rem; align-items: start; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--brand); }
+.hero .lede { margin-top: 1rem; color: var(--ink-soft); font-size: 1.08rem; max-width: 52ch; }
+.proof { margin: 1.75rem 0 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.proof li { display: flex; gap: .7rem; align-items: baseline; font-size: .98rem; }
+.proof li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); transform: translateY(1px); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.stats b { display: block; font-family: var(--font-display); font-size: 1.7rem; }
+.stats span { font-size: .82rem; color: var(--ink-soft); line-height: 1.3; display: block; }
+
+/* quote tool */
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,42,58,.08); }
+.tabs { display: flex; overflow-x: auto; background: var(--surface-2); border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.tab { flex: none; border: 0; background: none; font: inherit; font-weight: 600; font-size: .9rem; color: var(--ink-soft); padding: .9rem 1.05rem; cursor: pointer; border-bottom: 3px solid transparent; }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--surface); border-bottom-color: var(--brand); }
+.panel { padding: 1.25rem 1.4rem 0; }
+.panel h2 { font-size: 1.35rem; }
+.panel .who { color: var(--ink-soft); font-size: .95rem; margin-top: .35rem; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem 1.25rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.facts li { display: flex; gap: .5rem; }
+.facts li::before { content: "\2713"; color: var(--brand); font-weight: 700; }
+form.quote { padding: 1.25rem 1.4rem 1.5rem; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .9rem; }
+.field { display: grid; gap: .3rem; min-width: 0; }
+.field label { font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
+.field input, .field select { width: 100%; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; }
+.field.full, .actions { grid-column: 1 / -1; }
+.btn { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: .8rem 1.3rem; cursor: pointer; background: var(--brand); color: var(--brand-ink); }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.actions small { color: var(--ink-soft); font-size: .8rem; flex: 1 1 220px; }
+.result { grid-column: 1 / -1; border-radius: 10px; padding: 1rem 1.1rem; background: var(--ok-bg); color: var(--ok-ink); font-size: .92rem; }
+.result dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .6rem 0 0; }
+.result dt { opacity: .8; }
+.result dd { margin: 0; font-weight: 600; }
+.result .note { margin-top: .7rem; background: var(--warn-bg); color: var(--warn-ink); padding: .5rem .7rem; border-radius: 8px; }
+.result .row { display: flex; gap: .6rem; margin-top: .8rem; flex-wrap: wrap; }
+
+/* sections */
+section.block { padding-block: 4rem; }
+section.alt { background: var(--surface); border-block: 1px solid var(--line); }
+.head { max-width: 60ch; margin-bottom: 2rem; }
+.head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: .4rem; }
+.head p { color: var(--ink-soft); margin-top: .6rem; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.plan h3 { font-size: 1.15rem; }
+.plan p { color: var(--ink-soft); font-size: .93rem; flex: 1; }
+.plan button { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--brand); cursor: pointer; }
+.plan button:hover { text-decoration: underline; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.5rem; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; padding-top: 1rem; border-top: 3px solid var(--brand); }
+.steps li::before { content: "Step " counter(s); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--brand); font-weight: 600; }
+.steps h3 { font-size: 1.15rem; margin: .3rem 0 .4rem; }
+.steps p { color: var(--ink-soft); font-size: .95rem; }
+.why { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.25rem; }
+.why div { border-left: 3px solid var(--accent); padding-left: .9rem; min-width: 0; }
+.why h3 { font-size: 1.02rem; margin-bottom: .3rem; }
+.why p { color: var(--ink-soft); font-size: .9rem; }
+.insurers { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .75rem; }
+.insurers div { border: 1px dashed var(--line); border-radius: 8px; padding: 1rem; text-align: center; font-size: .88rem; color: var(--ink-soft); background: var(--bg); }
+.advisor { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 2rem; align-items: center; }
+.avatar { aspect-ratio: 1; max-width: 100%; border-radius: 50%; background: var(--surface-2); border: 1px dashed var(--line); display: grid; place-items: center; text-align: center; font-size: .8rem; color: var(--ink-soft); padding: 1rem; }
+.advisor h2 { font-size: 1.8rem; }
+.advisor p { color: var(--ink-soft); margin-top: .6rem; max-width: 60ch; }
+.faq { max-width: 760px; display: grid; gap: .6rem; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .2rem 1.1rem; }
+summary { cursor: pointer; font-weight: 600; padding: .8rem 0; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--brand); }
+details[open] summary::after { content: "\2212"; }
+details p { color: var(--ink-soft); padding-bottom: 1rem; font-size: .95rem; }
+.contact { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.25rem; }
+.contact div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; min-width: 0; }
+.contact h3 { font-size: 1rem; margin-bottom: .4rem; }
+.contact p { color: var(--ink-soft); font-size: .93rem; overflow-wrap: anywhere; }
+footer { background: var(--ink); color: var(--bg); padding-block: 2rem; font-size: .82rem; }
+footer p + p { margin-top: .6rem; opacity: .8; }
+
+@media (max-width: 900px) {
+  .hero-grid, .advisor { grid-template-columns: minmax(0,1fr); }
+  .plans, .contact, .steps { grid-template-columns: minmax(0,1fr); }
+  .why, .insurers { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .advisor .avatar { width: 150px; }
+  nav.main { display: none; }
+}
+@media (max-width: 520px) {
+  form.quote, .facts { grid-template-columns: minmax(0,1fr); }
+  .stats { grid-template-columns: minmax(0,1fr); }
+  .why { grid-template-columns: minmax(0,1fr); }
+  .result dl { grid-template-columns: minmax(0,1fr); }
+  .result dd { margin-bottom: .3rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="strip"><div class="wrap">
+  <span>Call or WhatsApp: <span class="ph">[Phone number]</span></span>
+  <span>Email: <span class="ph">[email@yourdomain.com]</span></span>
+</div></div>
+
+<header class="site"><div class="wrap">
+  <a class="logo" href="#top"><i></i><span class="ph">[Your Brand]</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="#quote">Get a quote</a>
+    <a href="#plans">Plans</a>
+    <a href="#how">How it works</a>
+    <a href="#advisor">About</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch colour theme">Dark mode</button>
+</div></header>
+
+<main id="top">
+<section class="hero" id="quote"><div class="wrap hero-grid">
+  <div>
+    <p class="eyebrow">Independent insurance broker &middot; <span class="ph">[Province(s)]</span></p>
+    <h1>Medical cover for family <em>visiting or studying</em> in Canada</h1>
+    <p class="lede">Choose the kind of cover, tell us who is travelling, and we compare plans from Canadian insurers for you. Proof of insurance for your visa application is sent by email after you buy.</p>
+    <ul class="proof">
+      <li>The insurer's own price, with no added fee for advice</li>
+      <li>Proof of insurance emailed <span class="ph">[how fast]</span> after payment</li>
+      <li>Help at claim time from a person, not a phone menu</li>
+    </ul>
+    <div class="stats">
+      <div><b class="ph">[00]</b><span>years in Canadian financial services</span></div>
+      <div><b class="ph">[0,000+]</b><span>visitor and Super Visa policies</span></div>
+      <div><b class="ph">[0]</b><span>provinces where we are licensed</span></div>
+    </div>
+  </div>
+
+  <div class="tool" role="group" aria-label="Quote request">
+    <div class="tabs" role="tablist" id="tabs" aria-label="Type of insurance"></div>
+    <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
+    <form class="quote" id="quoteForm" novalidate>
+      <div class="field full">
+        <label for="type">Insurance type</label>
+        <select id="type"></select>
+      </div>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" type="text" autocomplete="name" placeholder="Full name">
+      </div>
+      <div class="field">
+        <label for="contactInfo">Email or phone</label>
+        <input id="contactInfo" type="text" autocomplete="email" placeholder="How we reach you">
+      </div>
+      <div class="field">
+        <label for="age">Age of oldest traveller</label>
+        <input id="age" type="number" min="0" max="110" value="62">
+      </div>
+      <div class="field">
+        <label for="count">Number of people</label>
+        <input id="count" type="number" min="1" max="10" value="2">
+      </div>
+      <div class="field">
+        <label for="coverage">Coverage amount (CAD)</label>
+        <select id="coverage">
+          <option value="50000">$50,000</option>
+          <option value="100000" selected>$100,000</option>
+          <option value="150000">$150,000</option>
+          <option value="300000">$300,000</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="deductible">Deductible</label>
+        <select id="deductible">
+          <option value="0">$0</option>
+          <option value="250">$250</option>
+          <option value="500" selected>$500</option>
+          <option value="1000">$1,000</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="start">Coverage starts</label>
+        <input id="start" type="date">
+      </div>
+      <div class="field">
+        <label for="months">Length of stay (months)</label>
+        <input id="months" type="number" min="1" max="24" value="12">
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Request my quotes</button>
+        <small>Sample form. Connect it to your email or quoting software before launch.</small>
+      </div>
+      <div class="result" id="result" hidden></div>
+    </form>
+  </div>
+</div></section>
+
+<section class="block alt" id="plans"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">Our plans</p>
+    <h2>Coverage for people coming to Canada, and for the people already here</h2>
+    <p>Pick a plan to load it into the form above.</p>
+  </div>
+  <div class="plans" id="planGrid"></div>
+</div></section>
+
+<section class="block" id="how"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">How it works</p>
+    <h2>From first question to proof of insurance</h2>
+  </div>
+  <ol class="steps">
+    <li><h3>Tell us who is coming</h3><p>Ages, dates, health history and the coverage amount your visa or university asks for.</p></li>
+    <li><h3>Compare insurer prices</h3><p>We line up plans side by side and explain what each one excludes, including pre-existing conditions.</p></li>
+    <li><h3>Pay and get your documents</h3><p>You pay the insurer. The policy and proof of insurance arrive by email.</p></li>
+  </ol>
+</div></section>
+
+<section class="block alt"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">Why <span class="ph">[Your Brand]</span></p>
+    <h2>Plain answers before you pay</h2>
+  </div>
+  <div class="why">
+    <div><h3>Fits your situation</h3><p>Single travellers, couples and families.</p></div>
+    <div><h3>Simple to buy and claim</h3><p><span class="ph">[Describe your claims support]</span></p></div>
+    <div><h3>Your language</h3><p>Advisors who speak <span class="ph">[languages]</span>.</p></div>
+    <div><h3>Questions anytime</h3><p>Helpline: <span class="ph">[hours and number]</span></p></div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">Insurers we work with</p>
+    <h2>Plans from Canadian insurers</h2>
+    <p>Add logos and links only for insurers you are appointed with.</p>
+  </div>
+  <div class="insurers">
+    <div>[Insurer 1]</div><div>[Insurer 2]</div><div>[Insurer 3]</div><div>[Insurer 4]</div>
+    <div>[Insurer 5]</div><div>[Insurer 6]</div><div>[Insurer 7]</div><div>[Insurer 8]</div>
+  </div>
+</div></section>
+
+<section class="block alt" id="advisor"><div class="wrap advisor">
+  <div class="avatar">[Advisor photo]</div>
+  <div>
+    <p class="eyebrow">Your licensed advisor</p>
+    <h2 class="ph" style="display:inline-block">[Advisor name]</h2>
+    <p>[Two or three sentences about your background, your licence and provinces, and how you help clients understand the fine print.]</p>
+    <p>Licence no. <span class="ph">[number]</span></p>
+  </div>
+</div></section>
+
+<section class="block" id="faq"><div class="wrap">
+  <div class="head">
+    <p class="eyebrow">Questions</p>
+    <h2>What families ask before they buy</h2>
+  </div>
+  <div class="faq">
+    <details><summary>What does Super Visa insurance have to include?</summary><p>Super Visa applicants are asked to show private Canadian medical insurance of at least $100,000 for emergency health care, valid for at least one year and covering hospitalization, health care and repatriation. Check the current IRCC rules before you buy, since they can change.</p></details>
+    <details><summary>Are pre-existing conditions covered?</summary><p>It depends on the insurer and the plan. Many plans exclude or limit conditions that existed before arrival, or only cover them if they are stable. We will show you the wording for each plan you compare.</p></details>
+    <details><summary>Can I pay monthly?</summary><p><span class="ph">[Explain your payment options and any rules your insurers apply, such as minimum coverage periods.]</span></p></details>
+    <details><summary>When do I get proof of insurance?</summary><p>Proof of insurance is normally emailed after payment. <span class="ph">[State your usual timing.]</span></p></details>
+    <details><summary>What if my visitor is already in Canada?</summary><p>Plans for people already in Canada can have a waiting period and different rules. Tell us the arrival date and we will check which plans accept the application.</p></details>
+    <details><summary>Can I get a refund if the visa is refused?</summary><p>Refund rules are set by each insurer. Ask us before buying and we will confirm the policy for the plan you choose.</p></details>
+  </div>
+</div></section>
+
+<section class="block alt" id="contact"><div class="wrap">
+  <div class="head"><p class="eyebrow">Contact</p><h2>Talk to a person</h2></div>
+  <div class="contact">
+    <div><h3>Phone and WhatsApp</h3><p class="ph" style="white-space:normal">[Phone number]</p></div>
+    <div><h3>Email</h3><p class="ph" style="white-space:normal">[email@yourdomain.com]</p></div>
+    <div><h3>Office</h3><p class="ph" style="white-space:normal">[Street address, city, province, postal code]</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>&copy; 2026 <span class="ph">[Your Brand / legal name]</span>. All rights reserved.</p>
+  <p><b>Disclaimer:</b> <span class="ph">[Add your licensing statement, the provinces you may sell in, and a note that quoted rates are estimates and the insurer's own rates are final.]</span></p>
+</div></footer>
+
+<script>
+(function () {
+  var TYPES = [
+    { id: "super", tab: "Super Visa", title: "Super Visa insurance", who: "For parents and grandparents visiting Canada on a Super Visa.", facts: ["Emergency medical, hospital and repatriation", "At least $100,000 coverage", "Valid for one year or more", "Proof of insurance for your IRCC application"], blurb: "Medical cover for parents and grandparents on a Super Visa." },
+    { id: "visitor", tab: "Visitors", title: "Visitor insurance", who: "For tourists and family members visiting Canada for weeks or months.", facts: ["Emergency medical and hospital", "Flexible start and end dates", "Options by age and health", "Extend while in Canada, where allowed"], blurb: "Emergency medical protection for people visiting Canada." },
+    { id: "student", tab: "Student", title: "International student insurance", who: "For students studying in Canada who need health cover for a term or a year.", facts: ["Medical and hospital", "Plans by school year", "Cover for family members on some plans", "Documents for your school"], blurb: "Health plans for international students." },
+    { id: "travel", tab: "Travel", title: "Travel insurance", who: "For Canadians and residents leaving the country for a trip.", facts: ["Trip cancellation and interruption", "Baggage loss and delay", "Emergency medical abroad", "Single trip or annual"], blurb: "Trip cancellation, baggage and medical for trips abroad." },
+    { id: "life", tab: "Life", title: "Term life insurance", who: "For people with a financial need that lasts a set number of years.", facts: ["Cover for 10, 20 or 30 years", "Tax-free benefit to your family", "Options by age and smoking status", "Review and renew as life changes"], blurb: "Term cover for a mortgage, income or family needs." },
+    { id: "ci", tab: "Critical illness", title: "Critical illness insurance", who: "For people who want a lump sum if they are diagnosed with a covered illness.", facts: ["Lump-sum payment on diagnosis", "Covered conditions listed in the policy", "Use the money any way you need", "Can sit alongside life cover"], blurb: "A lump-sum benefit if you are diagnosed with a covered illness." }
+  ];
+  var active = "super";
+  var tabs = document.getElementById("tabs");
+  var panel = document.getElementById("panel");
+  var typeSel = document.getElementById("type");
+  var grid = document.getElementById("planGrid");
+
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function get(id) { return TYPES.filter(function (t) { return t.id === id; })[0]; }
+
+  TYPES.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tab"; b.id = "tab-" + t.id; b.setAttribute("role", "tab");
+    b.textContent = t.tab;
+    b.addEventListener("click", function () { select(t.id); });
+    tabs.appendChild(b);
+    var o = document.createElement("option"); o.value = t.id; o.textContent = t.title; typeSel.appendChild(o);
+    var c = document.createElement("div"); c.className = "plan";
+    c.innerHTML = "<h3>" + esc(t.title) + "</h3><p>" + esc(t.blurb) + "</p><button type='button' data-id='" + t.id + "'>Get a quote &rarr;</button>";
+    grid.appendChild(c);
+  });
+  grid.addEventListener("click", function (e) {
+    var id = e.target && e.target.getAttribute("data-id");
+    if (id) { select(id); document.getElementById("quote").scrollIntoView({ behavior: "smooth" }); }
+  });
+  tabs.addEventListener("keydown", function (e) {
+    var i = TYPES.map(function (t) { return t.id; }).indexOf(active);
+    if (e.key === "ArrowRight") i = (i + 1) % TYPES.length;
+    else if (e.key === "ArrowLeft") i = (i + TYPES.length - 1) % TYPES.length;
+    else return;
+    select(TYPES[i].id); document.getElementById("tab-" + TYPES[i].id).focus();
+  });
+
+  function select(id) {
+    active = id; var t = get(id);
+    TYPES.forEach(function (x) {
+      var el = document.getElementById("tab-" + x.id);
+      el.setAttribute("aria-selected", x.id === id ? "true" : "false");
+      el.tabIndex = x.id === id ? 0 : -1;
+    });
+    panel.innerHTML = "<h2>" + esc(t.title) + "</h2><p class='who'>" + esc(t.who) + "</p><ul class='facts'>" +
+      t.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>";
+    typeSel.value = id;
+    document.getElementById("result").hidden = true;
+  }
+  typeSel.addEventListener("change", function () { select(typeSel.value); });
+
+  var start = document.getElementById("start");
+  var d = new Date(); d.setDate(d.getDate() + 14);
+  start.value = d.toISOString().slice(0, 10);
+
+  var form = document.getElementById("quoteForm");
+  var result = document.getElementById("result");
+  var lastSummary = "";
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = get(typeSel.value);
+    var v = function (id) { return document.getElementById(id).value; };
+    var money = function (n) { return "$" + Number(n).toLocaleString("en-CA"); };
+    var rows = [
+      ["Insurance", t.title], ["Name", v("name") || "Not given"], ["Contact", v("contactInfo") || "Not given"],
+      ["Oldest traveller", v("age") + " years"], ["People", v("count")],
+      ["Coverage", money(v("coverage")) + " CAD"], ["Deductible", money(v("deductible"))],
+      ["Starts", v("start")], ["Stay", v("months") + " months"]
+    ];
+    lastSummary = rows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
+    var note = "";
+    if (t.id === "super" && Number(v("coverage")) < 100000) {
+      note = "<div class='note'>Super Visa applications ask for at least $100,000 of coverage. Pick $100,000 or more.</div>";
+    }
+    result.innerHTML = "<strong>Request summary (sample)</strong><dl>" +
+      rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") +
+      "</dl>" + note + "<div class='row'><button class='btn ghost' type='button' id='copyBtn'>Copy summary</button></div>" +
+      "<p style='margin-top:.7rem;font-size:.82rem'>Nothing was sent. On your live site this summary would go to your inbox or quoting tool.</p>";
+    result.hidden = false;
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      var btn = this;
+      var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = "Copy summary"; }, 1800); };
+      try { navigator.clipboard.writeText(lastSummary).then(function () { done("Copied"); }, function () { done("Select and copy manually"); }); }
+      catch (err) { done("Select and copy manually"); }
+    });
+  });
+
+  var themeBtn = document.getElementById("themeBtn");
+  function isDark() {
+    var a = document.documentElement.getAttribute("data-theme");
+    return a ? a === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function label() { themeBtn.textContent = isDark() ? "Light mode" : "Dark mode"; }
+  themeBtn.addEventListener("click", function () {
+    document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark"); label();
+  });
+  label();
+  select("super");
+})();
+</script>
