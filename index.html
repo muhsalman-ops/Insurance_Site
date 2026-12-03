@@ -1,5 +1,9 @@
-<title>Visitor Insurance </title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visitor Insurance</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout concept: a quote-first single page. A plan switcher and request form sit at the top; the trust, process and FAQ sections follow in the order a worried parent or student would ask questions. */
@@ -34,14 +38,16 @@
   --warn-bg: #3a2c10; --warn-ink: #f6d9a0; --ok-bg: #12382a; --ok-ink: #9be0c0; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
 p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .wrap { max-width: 1120px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.ph { background: var(--warn-bg); color: var(--warn-ink); padding: 0 .3em; border-radius: 4px; white-space: nowrap; }
+.ph { background: var(--warn-bg); color: var(--warn-ink); padding: 0 .3em; border-radius: 4px; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .eyebrow { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--brand); }
 
 /* top strip + header */
@@ -56,6 +62,8 @@ header.site .wrap { display: flex; align-items: center; justify-content: space-b
 nav.main { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .92rem; font-weight: 500; }
 nav.main a { text-decoration: none; color: var(--ink-soft); padding: .25rem 0; }
 nav.main a:hover { color: var(--brand); }
+.hdr-actions { display: flex; gap: .5rem; align-items: center; }
+.menu-btn { display: none; background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 8px; padding: .45rem .8rem; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
 .theme-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: .35rem .8rem; font: inherit; font-size: .82rem; cursor: pointer; }
 
 /* hero */
@@ -142,13 +150,26 @@ footer p + p { margin-top: .6rem; opacity: .8; }
 
 @media (max-width: 900px) {
   .hero-grid, .advisor { grid-template-columns: minmax(0,1fr); }
-  .plans, .contact, .steps { grid-template-columns: minmax(0,1fr); }
+  .plans { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .contact, .steps { grid-template-columns: minmax(0,1fr); }
   .why, .insurers { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .advisor .avatar { width: 150px; }
-  nav.main { display: none; }
+  .hero { padding-block: 2rem 2.5rem; }
+  section.block { padding-block: 3rem; }
+  .menu-btn { display: inline-flex; }
+  nav.main { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); flex-direction: column; gap: 0; padding: .4rem max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 12px 24px rgba(15,42,58,.12); }
+  nav.main.open { display: flex; }
+  nav.main a { padding: .85rem 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
+  nav.main a:last-child { border-bottom: 0; }
 }
 @media (max-width: 520px) {
-  form.quote, .facts { grid-template-columns: minmax(0,1fr); }
+  form.quote, .facts, .plans { grid-template-columns: minmax(0,1fr); }
+  .panel { padding: 1rem 1rem 0; }
+  form.quote { padding: 1rem 1rem 1.25rem; }
+  .strip .wrap { font-size: .8rem; }
+  .theme-btn { padding: .35rem .6rem; }
+  .btn { width: 100%; text-align: center; }
+  .result .row .btn { width: 100%; }
   .stats { grid-template-columns: minmax(0,1fr); }
   .why { grid-template-columns: minmax(0,1fr); }
   .result dl { grid-template-columns: minmax(0,1fr); }
@@ -156,7 +177,8 @@ footer p + p { margin-top: .6rem; opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
-
+</head>
+<body>
 <div class="strip"><div class="wrap">
   <span>Call or WhatsApp: <span class="ph">[Phone number]</span></span>
   <span>Email: <span class="ph">[email@yourdomain.com]</span></span>
@@ -164,7 +186,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
 
 <header class="site"><div class="wrap">
   <a class="logo" href="#top"><i></i><span class="ph">[Your Brand]</span></a>
-  <nav class="main" aria-label="Main">
+  <nav class="main" id="mainNav" aria-label="Main">
     <a href="#quote">Get a quote</a>
     <a href="#plans">Plans</a>
     <a href="#how">How it works</a>
@@ -172,7 +194,10 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     <a href="#faq">FAQ</a>
     <a href="#contact">Contact</a>
   </nav>
-  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch colour theme">Dark mode</button>
+  <div class="hdr-actions">
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch colour theme">Dark mode</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  </div>
 </div></header>
 
 <main id="top">
@@ -182,14 +207,14 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     <h1>Medical cover for family <em>visiting or studying</em> in Canada</h1>
     <p class="lede">Choose the kind of cover, tell us who is travelling, and we compare plans from Canadian insurers for you. Proof of insurance for your visa application is sent by email after you buy.</p>
     <ul class="proof">
-      <li>The insurer's own price, with no added fee for advice</li>
-      <li>Proof of insurance emailed <span class="ph">[how fast]</span> after payment</li>
-      <li>Help at claim time from a person, not a phone menu</li>
+      <li><span>The insurer's own price, with no added fee for advice</span></li>
+      <li><span>Proof of insurance emailed to you soon after payment</span></li>
+      <li><span>Help at claim time from a person, not a phone menu</span></li>
     </ul>
     <div class="stats">
-      <div><b class="ph">[00]</b><span>years in Canadian financial services</span></div>
-      <div><b class="ph">[0,000+]</b><span>visitor and Super Visa policies</span></div>
-      <div><b class="ph">[0]</b><span>provinces where we are licensed</span></div>
+      <div><b>Licensed</b><span>advisor, not a call centre</span></div>
+      <div><b>Compare</b><span>plans from several Canadian insurers</span></div>
+      <div><b>Email</b><span>proof of insurance after you buy</span></div>
     </div>
   </div>
 
@@ -245,7 +270,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
       </div>
       <div class="actions">
         <button class="btn" type="submit">Request my quotes</button>
-        <small>Set your destination links and form address in the script's CONFIG block before launch.</small>
+        <small>Fill in what you know. You can change any detail before you buy.</small>
       </div>
       <div class="result" id="result" hidden></div>
     </form>
@@ -256,7 +281,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   <div class="head">
     <p class="eyebrow">Our plans</p>
     <h2>Coverage for people coming to Canada, and for the people already here</h2>
-    <p>Pick a plan to load it into the form above.</p>
+    <p>Choose a plan to start your quote.</p>
   </div>
   <div class="plans" id="planGrid"></div>
 </div></section>
@@ -280,9 +305,9 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   </div>
   <div class="why">
     <div><h3>Fits your situation</h3><p>Single travellers, couples and families.</p></div>
-    <div><h3>Simple to buy and claim</h3><p><span class="ph">[Describe your claims support]</span></p></div>
-    <div><h3>Your language</h3><p>Advisors who speak <span class="ph">[languages]</span>.</p></div>
-    <div><h3>Questions anytime</h3><p>Helpline: <span class="ph">[hours and number]</span></p></div>
+    <div><h3>Simple to buy and claim</h3><p>Buy online or by phone, and get help with a claim from a real person.</p></div>
+    <div><h3>Your language</h3><p>Ask for help in the language you are most comfortable with.</p></div>
+    <div><h3>Questions anytime</h3><p>Call or message us about your coverage, before and after you buy.</p></div>
   </div>
 </div></section>
 
@@ -290,7 +315,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   <div class="head">
     <p class="eyebrow">Insurers we work with</p>
     <h2>Plans from Canadian insurers</h2>
-    <p>Add logos and links only for insurers you are appointed with.</p>
+    <p>We compare plans from several licensed Canadian insurers so you can see the differences side by side.</p>
   </div>
   <div class="insurers">
     <div>[Insurer 1]</div><div>[Insurer 2]</div><div>[Insurer 3]</div><div>[Insurer 4]</div>
@@ -303,7 +328,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   <div>
     <p class="eyebrow">Your licensed advisor</p>
     <h2 class="ph" style="display:inline-block">[Advisor name]</h2>
-    <p>[Two or three sentences about your background, your licence and provinces, and how you help clients understand the fine print.]</p>
+    <p>I help individuals and families understand their insurance options, avoid gaps in coverage and choose a plan that fits their situation. Ask me about pre-existing conditions, deductibles and exclusions before you buy, so there are no surprises at claim time.</p>
     <p>Licence no. <span class="ph">[number]</span></p>
   </div>
 </div></section>
@@ -316,8 +341,8 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   <div class="faq">
     <details><summary>What does Super Visa insurance have to include?</summary><p>Super Visa applicants are asked to show private Canadian medical insurance of at least $100,000 for emergency health care, valid for at least one year and covering hospitalization, health care and repatriation. Check the current IRCC rules before you buy, since they can change.</p></details>
     <details><summary>Are pre-existing conditions covered?</summary><p>It depends on the insurer and the plan. Many plans exclude or limit conditions that existed before arrival, or only cover them if they are stable. We will show you the wording for each plan you compare.</p></details>
-    <details><summary>Can I pay monthly?</summary><p><span class="ph">[Explain your payment options and any rules your insurers apply, such as minimum coverage periods.]</span></p></details>
-    <details><summary>When do I get proof of insurance?</summary><p>Proof of insurance is normally emailed after payment. <span class="ph">[State your usual timing.]</span></p></details>
+    <details><summary>Can I pay monthly?</summary><p>Many insurers offer monthly payments, and some only accept a single payment. Rules differ by plan and by visa type. For a Super Visa, check the current IRCC requirements on how the first year of coverage must be paid. We will tell you which payment options each plan allows.</p></details>
+    <details><summary>When do I get proof of insurance?</summary><p>Proof of insurance is normally emailed to you soon after payment, so you can include it with your visa or school application.</p></details>
     <details><summary>What if my visitor is already in Canada?</summary><p>Plans for people already in Canada can have a waiting period and different rules. Tell us the arrival date and we will check which plans accept the application.</p></details>
     <details><summary>Can I get a refund if the visa is refused?</summary><p>Refund rules are set by each insurer. Ask us before buying and we will confirm the policy for the plan you choose.</p></details>
   </div>
@@ -335,7 +360,7 @@ footer p + p { margin-top: .6rem; opacity: .8; }
 
 <footer><div class="wrap">
   <p>&copy; 2026 <span class="ph">[Your Brand / legal name]</span>. All rights reserved.</p>
-  <p><b>Disclaimer:</b> <span class="ph">[Add your licensing statement, the provinces you may sell in, and a note that quoted rates are estimates and the insurer's own rates are final.]</span></p>
+  <p><b>Disclaimer:</b> Insurance products are offered only in the provinces where the advisor is licensed. Quoted rates are estimates for information only. The insurer's own rates and policy wording are final. Coverage, exclusions and eligibility vary by plan, so read the policy before you buy.</p>
 </div></footer>
 
 <script>
@@ -425,12 +450,12 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     var link = PLAN_LINKS[t.id];
     var cont = link
       ? "<a class='btn' href='" + encodeURI(link) + "' target='_blank' rel='noopener'>Continue to " + esc(t.tab) + " quotes</a>"
-      : "<span class='ph' style='white-space:normal'>[Destination link for " + esc(t.tab) + " not set yet]</span>";
+      : "";
     result.innerHTML = "<strong>Your request</strong><dl>" +
       rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") +
       "</dl>" + note + "<div class='row'>" + cont + "<button class='btn ghost' type='button' id='copyBtn'>Copy summary</button></div>" +
       "<p id='sendStatus' style='margin-top:.7rem;font-size:.85rem'>" +
-      (FORM_ENDPOINT ? "Sending your request..." : "Not sent yet: set FORM_ENDPOINT in the script so requests reach your inbox.") + "</p>";
+      (FORM_ENDPOINT ? "Sending your request..." : "Call or email us with these details and we will send you your options. Use Copy summary to paste them into your message.") + "</p>";
     result.hidden = false;
     if (FORM_ENDPOINT) {
       var payload = { type: t.id };
@@ -448,6 +473,16 @@ footer p + p { margin-top: .6rem; opacity: .8; }
     });
   });
 
+  var menuBtn = document.getElementById("menuBtn");
+  var mainNav = document.getElementById("mainNav");
+  function setMenu(open) {
+    mainNav.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.textContent = open ? "Close" : "Menu";
+  }
+  menuBtn.addEventListener("click", function () { setMenu(!mainNav.classList.contains("open")); });
+  mainNav.addEventListener("click", function (e) { if (e.target.tagName === "A") setMenu(false); });
+
   var themeBtn = document.getElementById("themeBtn");
   function isDark() {
     var a = document.documentElement.getAttribute("data-theme");
@@ -461,3 +496,5 @@ footer p + p { margin-top: .6rem; opacity: .8; }
   select("super");
 })();
 </script>
+</body>
+</html>
